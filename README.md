@@ -1,41 +1,71 @@
 # AgentFailure Lab
 
-> **Autonomous AI Agent Reliability Testing Framework**
+> Studying failure and recovery in autonomous AI agents
 
-A lightweight, standardized fault-injection and recovery-analysis framework for evaluating the reliability of autonomous AI agents. Built for reproducible research with a comprehensive Streamlit dashboard.
+AgentFailure Lab is an experimental Python project that investigates how autonomous AI agents behave when their tools fail, return unexpected information, or provide incomplete results.
 
-## Research Question
+The project focuses on a simple question:
 
-> *"Can a lightweight, standardized fault-injection and recovery-analysis framework improve the reliability of autonomous AI agents while maintaining an acceptable computational overhead?"*
+**Does adding recovery mechanisms make AI agents more reliable, and what does that reliability cost?**
 
-## Features
+---
 
-### Core Framework
-- **Four Experimental Configurations**: Single-agent vs Multi-agent × With/Without Recovery
-- **12 Fault Categories**: API unavailable, HTTP 500/429, timeout, missing fields, malformed JSON, partial/stale data, incorrect response, tool failure, contradictory instructions, silent no-op
-- **7 Recovery Strategies**: Retry, exponential backoff, input validation, alternative tool, replanning, result verification, graceful failure
-- **5 Pre-defined Tasks**: API retrieval & storage, multi-step processing, file retrieval & validation, data transformation & verification, multi-tool workflow
-- **Deterministic Execution**: Fixed seeds for reproducible experiments
-- **Mock Mode**: Runs without any external API calls
+## Why I Started This Project
 
-### Streamlit Dashboard (9 Pages)
-1. **Overview** - Experiment summary with comparative visualizations
-2. **Create Experiment** - Interactive configuration wizard
-3. **Run Experiments** - Real-time execution with progress tracking
-4. **Agent Comparison** - Side-by-side architecture analysis
-5. **Fault Analysis** - Fault injection and recovery effectiveness
-6. **Execution Traces** - Step-by-step trace inspection with timelines
-7. **Reliability Metrics** - Consistency, failure propagation, pass-k analysis
-8. **Cost & Latency** - Token usage, computational overhead, cost estimation
-9. **Research Results** - Statistical tests, effect sizes, confidence intervals
+AI agents can complete tasks involving multiple steps and external tools. However, a failure in one step can cascade and affect everything that follows.
 
-### Technical Stack
+I wanted to explore what happens when these failures are introduced deliberately rather than waiting for them to occur naturally. The initial approach compares single-agent and multi-agent workflows under controlled failure conditions.
+
+---
+
+## What I'm Building
+
+The current prototype includes:
+
+- **Fault injection system** for simulating tool and response failures (11 categories: API unavailable, HTTP 500/429, timeout, missing fields, malformed JSON, partial data, stale data, incorrect response, tool execution failure, contradictory instructions, silent no-op)
+- **Recovery mechanisms**: retry, exponential backoff, input validation, alternative tool, replanning, result verification, graceful failure
+- **Single-agent and multi-agent** execution configurations (planner + workers + aggregator)
+- **Predefined experimental tasks** (5 tasks: API retrieval & storage, multi-step processing, file retrieval & validation, data transformation & verification, multi-tool workflow)
+- **Execution traces and reliability metrics** with deterministic seeds for reproducibility
+- **Streamlit dashboard** (9 pages) for inspecting experiment results
+
+---
+
+## Experimental Approach
+
+The framework currently compares four configurations:
+
+| Configuration | Architecture | Recovery |
+|---------------|--------------|----------|
+| Single, No Recovery | Single Agent | None |
+| Single, With Recovery | Single Agent | Basic/Advanced |
+| Multi, No Recovery | Planner + Workers + Aggregator | None |
+| Multi, With Recovery | Planner + Workers + Aggregator | Basic/Advanced |
+
+Experiments run in **mock mode** by default (no external model calls), allowing controlled testing before introducing real LLM behaviour. Real-model validation is an area of active development.
+
+---
+
+## Technology Stack
+
 - **Python 3.11+**
-- **Pydantic v2** - Data validation and settings
-- **SQLAlchemy 2.0** - SQLite persistence
-- **Streamlit** - Interactive dashboard
-- **Plotly** - Interactive visualizations
-- **Pytest** - Integration testing
+- **Pydantic v2** — Data validation and settings
+- **SQLAlchemy 2.0** — SQLite persistence
+- **Streamlit** — Interactive dashboard
+- **Plotly** — Interactive visualizations
+- **Pytest** — Integration testing
+
+---
+
+## Current Status
+
+This is an ongoing research prototype.
+
+The current implementation focuses on controlled experiments using simulated tools. Real-model validation, broader fault scenarios, and more extensive statistical evaluation remain areas of development.
+
+I am particularly interested in understanding the trade-offs between reliability, execution time, and computational cost.
+
+---
 
 ## Quick Start
 
@@ -43,13 +73,13 @@ A lightweight, standardized fault-injection and recovery-analysis framework for 
 
 ```bash
 # Clone the repository
-git clone <repository-url>
+git clone https://github.com/YOUR_USERNAME/agentfailure-lab.git
 cd agentfailure-lab
 
 # Install dependencies
 pip install -r requirements.txt
 
-# Configure environment (optional - uses mock mode by default)
+# Configure environment (optional — uses mock mode by default)
 cp .env.example .env
 # Edit .env with your NVIDIA NIM credentials if using real model
 ```
@@ -80,37 +110,7 @@ python -m pytest tests/integration/test_experiment_integration.py -v
 python -m pytest tests/ -v --cov=app
 ```
 
-## Architecture
-
-```
-agentfailure-lab/
-├── app/
-│   ├── agents/           # Single & multi-agent implementations
-│   ├── tasks/            # Simulated tools & task definitions
-│   ├── faults/           # Fault injection engine
-│   ├── recovery/         # Recovery strategies
-│   ├── storage/          # SQLite database models
-│   ├── evaluation/       # Metrics calculation
-│   ├── experiments/      # Experiment orchestration
-│   ├── dashboard/        # Streamlit dashboard (9 pages)
-│   └── config.py         # Configuration management
-├── tests/                # Integration tests
-├── scripts/              # Demo and utility scripts
-├── requirements.txt
-├── .env.example
-└── README.md
-```
-
-## Experimental Configurations
-
-The framework compares four configurations:
-
-| Configuration | Architecture | Recovery | Description |
-|--------------|--------------|----------|-------------|
-| Single, No Recovery | Single Agent | None | Baseline |
-| Single, With Recovery | Single Agent | Basic/Advanced | Recovery on single agent |
-| Multi, No Recovery | Planner + Workers + Aggregator | None | Multi-agent baseline |
-| Multi, With Recovery | Planner + Workers + Aggregator | Basic/Advanced | Full recovery stack |
+---
 
 ## Example Experiment
 
@@ -141,9 +141,11 @@ results = experiment_manager.run_experiment(exp_id.value)
 comparison = experiment_manager.evaluator.evaluate_experiment(exp_id)
 ```
 
-## Key Metrics
+---
 
-All metrics computed from actual execution traces (no fabricated data):
+## Key Metrics (Computed from Execution Traces)
+
+All metrics are derived from actual execution traces — no fabricated data:
 
 - **Task Success Rate**: Successful runs / Total runs
 - **Failure Detection Rate**: Detected faults / Injected faults
@@ -155,10 +157,14 @@ All metrics computed from actual execution traces (no fabricated data):
 - **False Recovery Rate**: Recoveries that didn't lead to task success
 - **Failure Propagation**: Downstream steps affected by original failure
 - **Pass@k**: Probability of ≥1 success in k repetitions
+- **Cost per Successful Task**: Total experiment cost / Successful tasks
+
+---
 
 ## NVIDIA NIM Integration
 
 Configure in `.env`:
+
 ```bash
 NVIDIA_NIM_API_KEY=your-api-key
 NVIDIA_NIM_BASE_URL=https://integrate.api.nvidia.com/v1
@@ -170,37 +176,77 @@ MOCK_MODE=false  # Set to false to use real model
 
 Rate limiting is enforced centrally with exponential backoff and Retry-After header respect.
 
-## Research Compliance
+---
 
-- ✅ Reproducible experiments with fixed seeds
-- ✅ No fabricated results - all metrics from execution traces
-- ✅ Clear mock vs real LLM distinction
-- ✅ Statistical tests with confidence intervals
-- ✅ Effect size reporting (Cohen's d)
-- ✅ Rate limiting for API cost control
-- ✅ Export to CSV/Markdown for publication
+## Limitations (Be Honest)
 
-## Limitations
-
-1. **Mock Mode Default**: Real LLM integration requires API credentials
+1. **Mock Mode Default**: Real LLM integration requires API credentials and is not yet extensively tested
 2. **Simulated Tools**: Tasks use deterministic simulated tools, not real APIs
-3. **Limited Fault Combinations**: Compound faults need further development
-4. **Statistical Power**: Default 3-5 repetitions limits significance testing
-5. **Single Task Type**: More diverse task library needed
+3. **Limited Fault Combinations**: Compound faults (multiple simultaneous failures) need further development
+4. **Statistical Power**: Default 3–5 repetitions limits significance testing; pilot experiments should estimate variability first
+5. **Task Library**: 5 predefined tasks; more diverse task types needed
+6. **Controlled Variables**: Current design doesn't fully control for tool calls, model selection, or execution budget across architectures
+7. **Generalization**: Findings from simulated tools may not generalize to production AI agents with real LLM behaviour
 
-## Roadmap
+---
 
-- [ ] Real NVIDIA NIM integration testing
-- [ ] τ-bench / AgentBench compatible tasks
-- [ ] LLM-based recovery (semantic replanning)
-- [ ] Compound fault injection scenarios
-- [ ] Multi-experiment comparison view
-- [ ] PDF/LaTeX export for papers
-- [ ] CI/CD for automated benchmarking
+## Research Questions I'm Exploring
+
+- How does recovery overhead (latency, tokens, cost) scale with fault severity?
+- Do individual recovery strategies (retry vs. validation vs. replanning) have different cost/reliability profiles?
+- What is the cost per successful task for each configuration?
+- How do compound failures change the reliability landscape?
+- Can we establish confidence intervals that are meaningful for agent reliability?
+
+---
+
+## Future Work
+
+- [ ] Validate experiments using real language models (NVIDIA NIM)
+- [ ] Introduce compound failure scenarios
+- [ ] Investigate recovery strategies involving semantic replanning
+- [ ] Expand experimental task library
+- [ ] Improve statistical evaluation (power analysis, sample size determination)
+- [ ] Explore compatibility with existing agent evaluation benchmarks (τ-bench, AgentBench)
+- [ ] Implement cost per successful task metric
+
+---
+
+## Project Structure
+
+```
+agentfailure-lab/
+├── app/
+│   ├── agents/           # Single & multi-agent implementations
+│   ├── tasks/            # Simulated tools & task definitions
+│   ├── faults/           # Fault injection engine
+│   ├── recovery/         # Recovery strategies
+│   ├── storage/          # SQLite database models
+│   ├── evaluation/       # Metrics calculation
+│   ├── experiments/      # Experiment orchestration
+│   ├── dashboard/        # Streamlit dashboard (9 pages)
+│   └── config.py         # Configuration management
+├── tests/                # Integration tests
+├── scripts/              # Demo and utility scripts
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── Dockerfile
+├── docker-compose.yml
+├── README.md
+├── LICENSE
+├── DEPLOYMENT.md
+├── Makefile
+└── pytest.ini
+```
+
+---
 
 ## License
 
-MIT License - See LICENSE file for details.
+MIT License — See LICENSE file for details.
+
+---
 
 ## Citation
 
@@ -208,12 +254,14 @@ If you use AgentFailure Lab in your research, please cite:
 
 ```bibtex
 @software{agentfailure_lab,
-  title = {AgentFailure Lab: Autonomous AI Agent Reliability Testing Framework},
-  author = {AgentFailure Lab Contributors},
-  year = {2024},
-  url = {https://github.com/...}
+  title = {AgentFailure Lab: An Experimental Framework for AI Agent Reliability Testing},
+  author = {D. Yuvaraj},
+  year = {2025},
+  url = {https://github.com/YOUR_USERNAME/agentfailure-lab}
 }
 ```
+
+---
 
 ## Contributing
 
@@ -223,6 +271,14 @@ If you use AgentFailure Lab in your research, please cite:
 4. Ensure all tests pass
 5. Submit a pull request
 
-## Support
+---
 
-For questions, issues, or contributions, please open a GitHub issue.
+## Author
+
+**Yuvaraj D.** — Independent exploration of AI agent reliability, fault tolerance, and autonomous system evaluation.
+
+---
+
+## Development Log
+
+See [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) for a record of real engineering decisions, what failed, and what changed during development.

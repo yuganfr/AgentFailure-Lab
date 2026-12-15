@@ -1,14 +1,18 @@
 # AgentFailure Lab - Deployment Guide
 
-This guide covers deploying the AgentFailure Lab framework in various environments.
+This guide covers deploying the AgentFailure Lab framework for **development and testing**.
+
+> **Note**: Production deployment instructions (AWS, Azure, GCP, Kubernetes, PostgreSQL) are **documented but not validated**. They are provided as reference templates only. The framework has only been tested with SQLite in Docker containers running in mock mode.
+
+---
 
 ## Quick Start (Development)
 
-### Option 1: Direct Python (Recommended for Development)
+### Option 1: Direct Python (Recommended)
 
 ```bash
 # 1. Clone and enter directory
-git clone <repository-url>
+git clone https://github.com/YOUR_USERNAME/agentfailure-lab.git
 cd agentfailure-lab
 
 # 2. Install dependencies
@@ -47,13 +51,13 @@ make dashboard
 
 ---
 
-## Docker Deployment
+## Docker Deployment (Tested)
 
 ### Prerequisites
 - Docker 20.10+
 - Docker Compose 2.0+
 
-### Quick Deploy
+### Quick Deploy (Dashboard Only)
 
 ```bash
 # Build and start dashboard
@@ -120,20 +124,17 @@ scripts\deploy.bat -p tools
 
 ---
 
-## Production Deployment
+## Production Deployment (Untested - Reference Only)
 
-### 1. Prepare Production Configuration
+The following configurations are **documented as templates** but have **not been tested** in production. They require:
 
-```bash
-# Copy production template
-cp .env.production .env
+- Real NVIDIA NIM API credentials
+- PostgreSQL database (SQLite is development-only)
+- Validated rate limiting under real load
+- TLS/SSL termination (reverse proxy)
+- Security hardening
 
-# Edit with your production values
-# IMPORTANT: Set MOCK_MODE=false and add real NVIDIA NIM credentials
-nano .env
-```
-
-### 2. Production Docker Compose
+### Template: Production Docker Compose
 
 Create `docker-compose.prod.yml`:
 
@@ -172,7 +173,7 @@ services:
       retries: 3
       start_period: 30s
 
-  # PostgreSQL for production
+  # PostgreSQL for production (UNTESTED)
   db:
     image: postgres:15-alpine
     container_name: agentfailure-db
@@ -199,25 +200,9 @@ networks:
     name: agentfailure-prod-network
 ```
 
-### 3. Deploy to Production
+### Template: Cloud Deployments (Reference Only)
 
-```bash
-# Set required environment variables
-export DB_PASSWORD=$(openssl rand -base64 32)
-
-# Deploy
-docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
-
-# Verify
-docker-compose -f docker-compose.yml -f docker-compose.prod.yml ps
-```
-
----
-
-## Cloud Deployment Options
-
-### AWS ECS/Fargate
-
+#### AWS ECS/Fargate
 ```bash
 # 1. Create ECR repository
 aws ecr create-repository --repository-name agentfailure-lab
@@ -230,8 +215,7 @@ docker push <account>.dkr.ecr.<region>.amazonaws.com/agentfailure-lab:latest
 # 3. Create ECS task definition and service (use AWS Console or CDK)
 ```
 
-### Google Cloud Run
-
+#### Google Cloud Run
 ```bash
 # 1. Build and push to Artifact Registry
 gcloud builds submit --tag <region>-docker.pkg.dev/<project>/<repo>/agentfailure-lab
@@ -248,8 +232,7 @@ gcloud run deploy agentfailure-lab \
   --set-env-vars MOCK_MODE=false
 ```
 
-### Azure Container Instances
-
+#### Azure Container Instances
 ```bash
 # 1. Build and push to ACR
 az acr build --registry <registry> --image agentfailure-lab .
@@ -265,8 +248,7 @@ az container create \
   --environment-variables MOCK_MODE=false
 ```
 
-### Kubernetes (Helm)
-
+#### Kubernetes (Helm - Template Only)
 ```yaml
 # helm/values.yaml
 replicaCount: 2
@@ -318,16 +300,11 @@ ingress:
         - agentfailure.example.com
 ```
 
-```bash
-# Deploy with Helm
-helm install agentfailure-lab ./helm -f helm/values.yaml
-```
-
 ---
 
 ## Configuration Reference
 
-### Required Environment Variables
+### Environment Variables
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
@@ -344,17 +321,17 @@ helm install agentfailure-lab ./helm -f helm/values.yaml
 
 ### Database Options
 
-**SQLite (Development/Testing):**
+**SQLite (Development/Testing - Tested):**
 ```bash
 DATABASE_URL=sqlite:///./agentfailure_lab.db
 ```
 
-**PostgreSQL (Production):**
+**PostgreSQL (Production - Untested):**
 ```bash
 DATABASE_URL=postgresql://user:pass@host:5432/agentfailure
 ```
 
-**MySQL (Production):**
+**MySQL (Production - Untested):**
 ```bash
 DATABASE_URL=mysql://user:pass@host:3306/agentfailure
 ```
@@ -389,7 +366,7 @@ docker-compose logs -f dashboard
 # SQLite backup
 cp agentfailure_lab.db backups/agentfailure_lab_$(date +%Y%m%d_%H%M%S).db
 
-# PostgreSQL backup
+# PostgreSQL backup (untested)
 docker-compose exec db pg_dump -U agentfailure agentfailure > backups/dump_$(date +%Y%m%d).sql
 ```
 
@@ -399,18 +376,8 @@ docker-compose exec db pg_dump -U agentfailure agentfailure > backups/dump_$(dat
 # SQLite
 cp backups/agentfailure_lab_20240101_120000.db agentfailure_lab.db
 
-# PostgreSQL
+# PostgreSQL (untested)
 docker-compose exec -T db psql -U agentfailure agentfailure < backups/dump_20240101.sql
-```
-
-### Scaling
-
-```bash
-# Scale dashboard replicas (requires load balancer)
-docker-compose up -d --scale dashboard=3
-
-# Kubernetes
-kubectl scale deployment agentfailure-lab --replicas=5
 ```
 
 ---
@@ -431,7 +398,7 @@ docker-compose logs dashboard
 docker-compose port dashboard 8501
 ```
 
-**Database locked:**
+**Database locked (SQLite):**
 ```bash
 # Ensure only one process accesses SQLite
 docker-compose down
@@ -461,11 +428,11 @@ deploy:
 
 ---
 
-## Security Checklist
+## Security Checklist (For Production)
 
 - [ ] Set `MOCK_MODE=false` only with valid API credentials
 - [ ] Use strong `NVIDIA_NIM_API_KEY` from secure secret store
-- [ ] Configure `DATABASE_URL` with authentication
+- [ ] Configure `DATABASE_URL` with authentication (PostgreSQL)
 - [ ] Enable TLS/SSL for production (reverse proxy)
 - [ ] Set up firewall rules (restrict port 8501)
 - [ ] Regular security updates for base images
@@ -488,8 +455,10 @@ For deployment issues:
 
 ## Version Information
 
-- **Framework**: AgentFailure Lab v0.1.0
+- **Framework**: AgentFailure Lab v0.1.0 (research prototype)
 - **Python**: 3.11+
 - **Streamlit**: 1.35+
 - **Docker**: 20.10+
 - **Docker Compose**: 2.0+
+- **Tested Configuration**: Docker + SQLite + Mock Mode
+- **Untested**: PostgreSQL, MySQL, Cloud deployments, Real LLM integration
