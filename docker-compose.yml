@@ -1,0 +1,76 @@
+# AgentFailure Lab - Docker Compose Deployment
+# Usage: docker-compose up -d
+
+version: '3.8'
+
+services:
+  # Main dashboard service
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agentfailure-dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      - MOCK_MODE=true
+      - LOG_LEVEL=INFO
+      - DATABASE_URL=sqlite:///./agentfailure_lab.db
+    volumes:
+      # Persist database and results
+      - agentfailure_data:/app/experiments
+      - agentfailure_results:/app/results
+      # Mount .env for configuration (optional)
+      - ./.env:/app/.env:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Experiment runner service (for batch experiments)
+  runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agentfailure-runner
+    environment:
+      - MOCK_MODE=true
+      - LOG_LEVEL=INFO
+      - DATABASE_URL=sqlite:///./agentfailure_lab.db
+    volumes:
+      - agentfailure_data:/app/experiments
+      - agentfailure_results:/app/results
+      - ./.env:/app/.env:ro
+    # Override command to run experiments instead of dashboard
+    # Uncomment and modify to run specific experiments:
+    # command: ["python", "scripts/run_demo.py"]
+    # command: ["python", "-m", "app.experiments.manager"]
+    profiles:
+      - runner
+    restart: "no"
+
+  # Database viewer (optional - for inspecting SQLite)
+  db-viewer:
+    image: keinos/sqlite-web
+    container_name: agentfailure-db-viewer
+    ports:
+      - "8080:8080"
+    volumes:
+      - agentfailure_data:/data
+    command: ["--host", "0.0.0.0", "--port", "8080", "/data/agentfailure_lab.db"]
+    profiles:
+      - tools
+    restart: unless-stopped
+
+volumes:
+  agentfailure_data:
+    driver: local
+  agentfailure_results:
+    driver: local
+
+networks:
+  default:
+    name: agentfailure-network

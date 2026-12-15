@@ -1,0 +1,68 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment files (except .env.example)
+.env
+.env.local
+.env.*.local
+
+# Database (will be created at runtime)
+*.db
+*.sqlite
+*.sqlite3
+
+# Results and experiments (persisted via volumes)
+experiments/
+results/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Distribution
+dist/
+build/
+*.egg-info/
+
+# Streamlit
+.streamlit/
+
+# Cache
+.cache/
+
+# Documentation builds
+docs/_build/
+
+# Test outputs
+test-results/
+coverage.xml
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
