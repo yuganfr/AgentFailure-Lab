@@ -249,7 +249,7 @@ If you use AgentFailure Lab in your research, please cite:
   title = {AgentFailure Lab: An Experimental Framework for AI Agent Reliability Testing},
   author = {Yuvaraj D},
   year = {2026},
-  url = {https://github.com/YOUR_USERNAME/agentfailure-lab}
+  url = {https://github.com/yuganfr/AgentFailure-Lab}
 }
 ```
 
