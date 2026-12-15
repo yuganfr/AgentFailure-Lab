@@ -178,7 +178,7 @@ Rate limiting is enforced centrally with exponential backoff and Retry-After hea
 
 ---
 
-## Limitations (Be Honest)
+## Limitations 
 
 1. **Mock Mode Default**: Real LLM integration requires API credentials and is not yet extensively tested
 2. **Simulated Tools**: Tasks use deterministic simulated tools, not real APIs
@@ -200,15 +200,7 @@ Rate limiting is enforced centrally with exponential backoff and Retry-After hea
 
 ---
 
-## Future Work
 
-- [ ] Validate experiments using real language models (NVIDIA NIM)
-- [ ] Introduce compound failure scenarios
-- [ ] Investigate recovery strategies involving semantic replanning
-- [ ] Expand experimental task library
-- [ ] Improve statistical evaluation (power analysis, sample size determination)
-- [ ] Explore compatibility with existing agent evaluation benchmarks (τ-bench, AgentBench)
-- [ ] Implement cost per successful task metric
 
 ---
 
@@ -255,8 +247,8 @@ If you use AgentFailure Lab in your research, please cite:
 ```bibtex
 @software{agentfailure_lab,
   title = {AgentFailure Lab: An Experimental Framework for AI Agent Reliability Testing},
-  author = {D. Yuvaraj},
-  year = {2025},
+  author = {Yuvaraj D},
+  year = {2026},
   url = {https://github.com/YOUR_USERNAME/agentfailure-lab}
 }
 ```
@@ -275,7 +267,7 @@ If you use AgentFailure Lab in your research, please cite:
 
 ## Author
 
-**Yuvaraj D.** — Independent exploration of AI agent reliability, fault tolerance, and autonomous system evaluation.
+**Yuvaraj D** — Independent exploration of AI agent reliability, fault tolerance, and autonomous system evaluation.
 
 ---
 
